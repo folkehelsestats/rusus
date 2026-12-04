@@ -101,7 +101,7 @@ results["survey_2026_hdir_fhi.csv"]
 render_report(
   log_dir = "logs/matching",
   output_dir = "reports",
-  output_file = "rtu2026_report.html",
+  output_file = "rtu2026_clean.html",
   create_dir = TRUE,
   open_browser = FALSE
 )
