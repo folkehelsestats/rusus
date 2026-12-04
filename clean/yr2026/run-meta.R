@@ -114,7 +114,7 @@ makeCodebook(dx, vol = 2,
              file = "rtu_check2026.html")
 
 dataReporter::makeDataReport(data = dx,
-                             vol = 1,
+                             vol = NULL,
                              output = "html",
                              render = TRUE,
                              mode = c("summarize", "visualize", "check"),
