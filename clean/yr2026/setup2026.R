@@ -7,7 +7,8 @@ library(khtools)
 library(rio)
 library(cuci)
 
-source(here::here("folder-path.R"))
+# Sti til datasettet
+source("https://raw.githubusercontent.com/folkehelsestats/rusus/refs/heads/main/folder-path.R")
 
 file <- file.path(Rususdata, "Rusus_2026/ORG/rus2026_hdir_fhi_v2.parquet")
 filem <- file.path(Rususdata, "Rusus_2026/ORG/rus2026_meta_hdir_fhi_v2.parquet")
