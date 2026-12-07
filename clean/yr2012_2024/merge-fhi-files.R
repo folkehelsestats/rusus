@@ -93,6 +93,22 @@ lapply(ComDD, function(x) grep("drukk1b", x, value = T))
 DD[["Rus2012"]][, drukk1b := NA]
 DD[["Rus2013"]][, drukk1b := NA]
 
+
+### check if the codes are the same 
+(freq_drukket <- lapply(DD[names(DD)], \(x) {
+  col <- intersect(c("drukket1"), names(x))[1]
+  x[, .N, by = .(drukket1 = get(col))]
+}))
+
+DD[["Rus2018"]][, drukket1 := ifelse(drukket1 == 0, 2, drukket1)]
+
+DD[names(DD)] <- lapply(DD[names(DD)], \(x) {
+  x[, alkosistaar := as.integer(unclass(drukket1))]
+  x[drukket1 %in% c(8, 9), alkosistaar := NA_integer_]
+  x
+})
+
+
 ## Enhet drukket -------------
 lapply(ComDD, function(x) grep("type1b_", x, value = T)) # Øl ukenlig
 lapply(ComDD, function(x) grep("type1c_", x, value = T)) # Øl månedlig
@@ -280,6 +296,46 @@ recode_smokestat <- function(x){
 DD[years2324] <- lapply(DD[years2324], recode_smokestat)
 
 lapply(DD, function(x) grep("roykstat2", names(x), value = T))
+
+## -----------------------------------------------------------------------------
+## Demographics
+## -----------------------------------------------------------------------------
+
+## TODO: Create alder variabler. Scipts from history-cleaning.R are not totally merged yet
+
+## Alder
+## -----
+alderVars <- c("alder", "ios_alder")
+
+lapply(DD, function(x) grep("alder", names(x), value = T))
+lapply(DD, function(x) grep("ios_alder", names(x), value = T))
+
+#har to variabler alder som er like. Det er ios_alder som skal beholders
+DD[["Rus2019"]][, alder := NULL]
+
+
+## Kjonn
+## -----
+lapply(DD, function(x) grep("kjonn", names(x), value = T))
+
+### check if the codes are the same for all ie. 1,2 or 0,1
+lapply(DD[names(DD)], \(x) {
+  col <- intersect(c("kjonn", "ios_kjonn"), names(x))[1]
+  print(col)
+  x[, .N, by = .(kjonn = get(col))]
+})
+
+kj <- paste0("Rus",c(2022,2024))
+DD[kj] <- lapply(DD[kj], \(x) {
+  x[, kjonn := unclass(kjonn)]
+  x[, kjonn := data.table::fcase(kjonn == 1, 2, #kvinne
+                                 kjonn == 0, 1) #menn
+    ]
+  })
+
+
+
+
 
 ## Comman column names ------------------ --------------------------------------
 
