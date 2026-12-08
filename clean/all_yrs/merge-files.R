@@ -31,8 +31,11 @@ for (i in seq_len(filb4)){
 filnn <- sub("^(Rus\\d{4}).*", "\\1", files, perl = TRUE)
 names(DD) <- filnn
 
-## Add 2024 data
+## Add 2024:2026 data
+## -----------------------------------------------------------------------------
 DD[["Rus2024"]] <- readRDS(file.path(Rususdata, "Rusus_2024","rus2024.rds"))
+DD[["Rus2025"]] <- readRDS(file.path(Rususdata, "Rusus_2025","rusus2025_20251126.rds"))
+DD[["Rus2026"]] <- data.table::fread(file.path(Rususdata, "Rusus_2026","rtu20261123.csv"))
 
 filnr <- length(DD)
 
@@ -49,20 +52,12 @@ names(ComDD) <- names(DD)
 filNames <- names(DD)
 
 ## Convert to data.table --------
-for (i in seq_len(filnr))
-  setDT(DD[[i]])
+DD[filNames] <- lapply(DD[filNames], data.table::setDT)
 
 ## Vekting ---------- ----------------------------------------------------------
-(vekt <- lapply(ComDD, function(x) grep("vekt", x, value = T)))
-
-## dd <- DD[["Rus2012"]]
-## dd[, .(sum_nyvekt_2 = sum(nyvekt_2),
-##        sum_vekt_1 = sum(vekt_1numeric),
-##        sum_vekt_2 = sum(vekt_2numeric))]
-
-## dd[, .(mean_nyvekt_2 = mean(nyvekt_2),
-##        mean_vekt_1 = mean(vekt_1numeric),
-##        mean_vekt_2 = mean(vekt_2numeric))]
+lapply(ComDD, \(x) grep("vekt", x, value = T))
+lapply(DD, \(x) class(x$vekt2))
+lapply(DD, \(x) class(x$vekt))
 
 dtHis <- paste0("Rus", 2012:2015)
 for (i in dtHis)
@@ -80,9 +75,14 @@ DD[["Rus2018"]][, vekt2 := as.numeric(vekt_2org)]
 DD[["Rus2021"]][, vekt2 := as.numeric(vekt21_a)]
 DD[["Rus2022"]][, vekt2 := as.numeric(vektnr2)]
 DD[["Rus2024"]][, vekt2 := as.numeric(vekt)]
+DD[["Rus2025"]][, vekt2 := as.numeric(gsub(",", ".", vekt, fixed = TRUE))]
+DD[["Rus2026"]][, vekt2 := as.numeric(vekt)]
+
 
 ## Sentralitet ------------ ----------------------------------------------------
-(sentral <- lapply(ComDD, function(x) grep("sentral", x, value = T)))
+lapply(DD, function(x) grep("sentral", names(x), value = T))
+lapply(DD, function(x) class(x[["sentralitet"]]))
+
 
 ## -----------------------------------------------------------------------------
 ## Alkohol variabler
@@ -325,7 +325,7 @@ lapply(DD[names(DD)], \(x) {
   x[, .N, by = .(kjonn = get(col))]
 })
 
-kj <- paste0("Rus",c(2022,2024))
+kj <- paste0("Rus", c(2022,2024))
 DD[kj] <- lapply(DD[kj], \(x) {
   x[, kjonn := unclass(kjonn)]
   x[, kjonn := data.table::fcase(kjonn == 1, 2, #kvinne
