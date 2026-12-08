@@ -1,4 +1,4 @@
-# Files from 2012 to 2023
+# Merge all files 
 # ------------------------------------------------------------------------------
 
 library(data.table)
@@ -9,29 +9,27 @@ library(haven)
 # Sti til datasettet
 source("https://raw.githubusercontent.com/folkehelsestats/rusus/refs/heads/main/folder-path.R")
 
-
 # Read clean files for alkohol and illegal rusmidler 2012 -2024 as a list
 DDclean <- readRDS(file.path(Rususdata, "Rusus_samlet/rtu_2012_2024_each.rds"))
 
-
-# All Stata file
+# All Stata file from FHI from 2012 to 2023
+# ------------------------------------------------------------------------------
 filpath <- file.path(Rususdata, "Rusus_2012_2023\\ORG\\alkohol_rusundersokelsen")
 files <- grep("dta$", list.files(filpath), value = TRUE)
 
 filb4 <- length(files)
 
-## Read all files -------------------------- -----------------------------------
+## Read all Stata files --------------------------
 DD <- vector("list", filb4)
 for (i in seq_len(filb4)){
   DD[[i]] <- haven::read_dta(file.path(filpath, files[i]))
 }
 
-## filNames <- gsub("\\.dta$", "", files)
-## filNames <- stringi::stri_extract_first_regex(files, "^Rus\\d{4}")
+## Name accordingly with respective year
 filnn <- sub("^(Rus\\d{4}).*", "\\1", files, perl = TRUE)
 names(DD) <- filnn
 
-## Add 2024:2026 data
+## Add other datasets data
 ## -----------------------------------------------------------------------------
 DD[["Rus2024"]] <- readRDS(file.path(Rususdata, "Rusus_2024","rus2024.rds"))
 DD[["Rus2025"]] <- readRDS(file.path(Rususdata, "Rusus_2025","rusus2025_20251126.rds"))
@@ -54,7 +52,8 @@ filNames <- names(DD)
 ## Convert to data.table --------
 DD[filNames] <- lapply(DD[filNames], data.table::setDT)
 
-## Vekting ---------- ----------------------------------------------------------
+## Vekting
+## -----------------------------------------------------------------------------
 lapply(ComDD, \(x) grep("vekt", x, value = T))
 lapply(DD, \(x) class(x$vekt2))
 lapply(DD, \(x) class(x$vekt))
@@ -93,6 +92,7 @@ lapply(ComDD, function(x) grep("drukk1b", x, value = T))
 DD[["Rus2012"]][, drukk1b := NA]
 DD[["Rus2013"]][, drukk1b := NA]
 
+lapply(DD, \(x) class(x[["drukket1"]]))
 
 ### check if the codes are the same 
 (freq_drukket <- lapply(DD[names(DD)], \(x) {
@@ -100,6 +100,7 @@ DD[["Rus2013"]][, drukk1b := NA]
   x[, .N, by = .(drukket1 = get(col))]
 }))
 
+## 2018 has 0,1 codes
 DD[["Rus2018"]][, drukket1 := ifelse(drukket1 == 0, 2, drukket1)]
 
 DD[names(DD)] <- lapply(DD[names(DD)], \(x) {
@@ -108,6 +109,10 @@ DD[names(DD)] <- lapply(DD[names(DD)], \(x) {
   x
 })
 
+(freq_drukket <- lapply(DD[names(DD)], \(x) {
+  col <- intersect(c("alkosistaar"), names(x))[1]
+  x[, .N, by = .(drukket1 = get(col))]
+}))
 
 ## Enhet drukket -------------
 lapply(ComDD, function(x) grep("type1b_", x, value = T)) # Øl ukenlig
@@ -173,14 +178,14 @@ data.table::setnames(DD[["Rus2012"]], ansOld2012, ansNew, skip_absent = T)
 ## -----------------------------------------------------------------------------
 ## Tobakk
 ## -----------------------------------------------------------------------------
-DD <- data.table::copy(DDclean)
+## DD <- data.table::copy(DDclean)
 
 invisible(lapply(DD[names(DD)], data.table::setDT))
 
-(tob <- lapply(DD, function(x) grep("tob", names(x), value = T)))
+lapply(DD, function(x) grep("tob", names(x), value = T))
 sapply(DD, function(x) "tob1" %in% names(x)) #Where to find tob1 
 
-(royk <- lapply(DD, function(x) grep("royk", names(x), value = T)))
+lapply(DD, function(x) grep("royk", names(x), value = T))
 sapply(DD, function(x) "royk1" %in% names(x))
 
 ## Dataset 2012 to 2014
