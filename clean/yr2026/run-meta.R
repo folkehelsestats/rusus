@@ -50,10 +50,10 @@ torr::create_codebook(dx, save = T)
 library(cuci)
 
 readr::guess_encoding(
-  here::here("clean/yr2026/variable_map.yaml")
+  here::here("config/variable_map2026.yaml")
 )
 
-path <- here::here("clean/yr2026/variable_map.yaml")
+path <- here::here("config/variable_map2026.yaml")
 
 txt <- readLines(path, encoding = "latin1", warn = FALSE)
 
@@ -64,7 +64,7 @@ writeLines(
   useBytes = TRUE
 )
 
-cfg <- cuci::load_config(here::here("clean/yr2026/variable_map.yaml"))
+cfg <- cuci::load_config(here::here("config/variable_map2026.yaml"))
 
 
 ## Frequency

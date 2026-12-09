@@ -155,6 +155,25 @@ DD[["Rus2020"]][, (rusbrusVar1) := .SD, .SDcols = c("type4b_11_a", "type4b_21_a"
 DD[["Rus2020"]][, (rusbrusVar2) := .SD, .SDcols = c("type4c_11_a", "type4c_21_a")]
 DD[["Rus2021"]][, (rusbrusVar2[1]) := .SD, .SDcols = c("type4c_11")]
 
+## Audit ---------
+## Follow up questions for Audit3 only available for data from 2015
+lapply(DD, \(x) grep("audit3", names(x), value = T))
+
+auditVars <- grep("audit3", tolower(ComDD$Rus2015), value = T)[-1]
+lapply(DD, \(x) grep("audit3", names(x), value = T))
+
+#Coding for 2012 to 2014 was opposite
+yr1214 <- paste0("Rus20", 12:14)
+invisible(lapply(DD[yr1214], \(x) x[, audit3 := fcase(audit3 == 5, 1,
+                                                      audit3 == 4, 2,
+                                                      audit3 == 2, 4,
+                                                      audit3 == 1, 5,
+                                                      default = as.numeric(audit3))]))
+
+
+lapply(DD, \(x) grep("audit9", names(x), value = T))
+
+
 ## -----------------------------------------------------------------------------
 ## Illegal rusmidler
 ## ----------------- -----------------------------------------------------------
@@ -166,6 +185,7 @@ DD[["Rus2017"]][, ans2sps := paste(trimws(ans2_sp1), trimws(ans2_sp2), trimws(an
 ## Narkotika siste 12 måneder
 DD[["Rus2016"]][, ans3_8 := ans3_sp1]
 DD[["Rus2017"]][, ans3_8 := ans3_sp1]
+DD[["Rus2026"]][, ans3_8 := ans3_8a]
 
 ## Narkotika spørsmål har ulike navn i 2012-2013
 ## ---------------------------------------
@@ -318,6 +338,9 @@ lapply(DD, function(x) grep("ios_alder", names(x), value = T))
 #har to variabler alder som er like. Det er ios_alder som skal beholders
 DD[["Rus2019"]][, alder := NULL]
 
+lapply(DD, \(x) data.table::setnames(x, "ios_alder", "alder", skip_absent = TRUE))
+
+
 
 ## Kjonn
 ## -----
@@ -338,7 +361,7 @@ DD[kj] <- lapply(DD[kj], \(x) {
     ]
   })
 
-
+lapply(DD, \(x) data.table::setnames(x, "ios_kjonn", "kjonn", skip_absent = TRUE))
 
 
 

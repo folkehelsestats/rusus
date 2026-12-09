@@ -7,6 +7,12 @@
 #   recode   : optional value remapping
 #   missing  : values for missing (not evaluated yet)
 
+# In 2026, SSB introduced some variables with "elm" when more than one answers
+# are possibles. This is equivalent to 1 = YES and 0 = No All variables with
+# "elm" have equvalent variablenames eg. tobsit_1 vs. tobsit_elm_1 with 5
+# possible answers. tobsit_1 will be those who answer only one, tobsit_2 those
+# who answered at least two etc. tobsit_elm_1 is all those who answer option 1
+# eg. with 1 = YES
 
 kjonn:
   colnames: [Kjonn]
@@ -2234,7 +2240,7 @@ audit8:
     - 9
 
 audit9_a:
-  colnames: [Audit9_a]
+  colnames: [Audit9_a, audit9_elm_1, "skjema.SpmAudit.Audit9_ELM_1"]
   keywords: [audit9_a]
   type: integer
   label: "Skadet som følge av alkohol: Nei"
@@ -2242,12 +2248,13 @@ audit9_a:
     1: "Ja"
     2: "Nei"
   recode:
+    0: 2
   missing:
     - 8
     - 9
 
 audit9_b:
-  colnames: [Audit9_b]
+  colnames: [Audit9_b, audit9_elm_2, "skjema.SpmAudit.Audit9_ELM_2"]
   keywords: [audit9_b]
   type: integer
   label: "Skadet som følge av alkohol: Ja, blitt skadet selv"
@@ -2255,12 +2262,13 @@ audit9_b:
     1: "Ja"
     2: "Nei"
   recode:
+    0: 2
   missing:
     - 8
     - 9
 
 audit9_c:
-  colnames: [Audit9_c]
+  colnames: [Audit9_c, audit9_elm_3, "skjema.SpmAudit.Audit9_ELM_3"]
   keywords: [audit9_c]
   type: integer
   label: "Skadet som følge av alkohol: Ja, andre blitt skadet"
@@ -2268,6 +2276,7 @@ audit9_c:
     1: "Ja"
     2: "Nei"
   recode:
+    0: 2
   missing:
     - 8
     - 9
@@ -2296,6 +2305,57 @@ audit9b:
   recode:
   missing:
     - NA
+    - 9
+
+audit9_1:
+  colnames: [Audit9_1, "skjema.SpmAudit.Audit9[1]"]
+  keywords: [audit9_1]
+  type: integer
+  label: "Har IO/andre noen gang blitt skadet av IOs alkoholdrikking? (1 svar)"
+  value:
+    1: "Nei"
+    2: "Ja, blitt skadet selv"
+    3: "Ja, andre blitt skadet"
+    8: "Ønsker ikke å svare"
+    9: "Vet ikke"
+  recode: ~
+  missing:
+    - NA
+    - 8
+    - 9
+
+audit9_2:
+  colnames: [Audit9_2, "skjema.SpmAudit.Audit9[2]"]
+  keywords: [audit9_2]
+  type: integer
+  label: "Har IO/andre noen gang blitt skadet av IOs alkoholdrikking? (2 svar)"
+  value:
+    1: "Nei"
+    2: "Ja, blitt skadet selv"
+    3: "Ja, andre blitt skadet"
+    8: "Ønsker ikke å svare"
+    9: "Vet ikke"
+  recode: ~
+  missing:
+    - NA
+    - 8
+    - 9
+
+audit9_3:
+  colnames: [Audit9_3, "skjema.SpmAudit.Audit9[3]"]
+  keywords: [audit9_3]
+  type: integer
+  label: "Har IO/andre noen gang blitt skadet av IOs alkoholdrikking? (3 svar)"
+  value:
+    1: "Nei"
+    2: "Ja, blitt skadet selv"
+    3: "Ja, andre blitt skadet"
+    8: "Ønsker ikke å svare"
+    9: "Vet ikke"
+  recode: ~
+  missing:
+    - NA
+    - 8
     - 9
 
 audit10:
@@ -2726,6 +2786,114 @@ can7_f:
     0: 2
   missing:
     - NA
+    - 9
+
+can7_1:
+  colnames: ["skjema.SpmNarko_1.Can7[1]", Can7_1]
+  keywords: [can7_1]
+  type: integer
+  label: "Hvilke typer brukt siste 12 mnd (et svar)"
+  value:
+    1: "Hasj"
+    2: "Marihuana"
+    3: "Cannabisolje/ekstrakt"
+    4: "Spiselige produkter"
+    5: "I vape/e-sigaretter"
+    6: "Andre typer cannabis"
+  recode: ~
+  missing:
+    - NA
+    - 8
+    - 9
+
+can7_2:
+  colnames: ["skjema.SpmNarko_1.Can7[2]", Can7_2]
+  keywords: [can7_2]
+  type: integer
+  label: "Hvilke typer brukt siste 12 mnd (2 svar)"
+  value:
+    1: "Hasj"
+    2: "Marihuana"
+    3: "Cannabisolje/ekstrakt"
+    4: "Spiselige produkter"
+    5: "I vape/e-sigaretter"
+    6: "Andre typer cannabis"
+  recode: ~
+  missing:
+    - NA
+    - 8
+    - 9
+
+can7_3:
+  colnames: ["skjema.SpmNarko_1.Can7[3]", Can7_3]
+  keywords: [can7_3]
+  type: integer
+  label: "Hvilke typer brukt siste 12 mnd (3 svar)"
+  value:
+    1: "Hasj"
+    2: "Marihuana"
+    3: "Cannabisolje/ekstrakt"
+    4: "Spiselige produkter"
+    5: "I vape/e-sigaretter"
+    6: "Andre typer cannabis"
+  recode: ~
+  missing:
+    - NA
+    - 8
+    - 9
+
+can7_4:
+  colnames: ["skjema.SpmNarko_1.Can7[4]", Can7_4]
+  keywords: [can7_4]
+  type: integer
+  label: "Hvilke typer brukt siste 12 mnd (4 svar)"
+  value:
+    1: "Hasj"
+    2: "Marihuana"
+    3: "Cannabisolje/ekstrakt"
+    4: "Spiselige produkter"
+    5: "I vape/e-sigaretter"
+    6: "Andre typer cannabis"
+  recode: ~
+  missing:
+    - NA
+    - 8
+    - 9
+
+can7_5:
+  colnames: ["skjema.SpmNarko_1.Can7[5]", Can7_5]
+  keywords: [can7_5]
+  type: integer
+  label: "Hvilke typer brukt siste 12 mnd (5 svar)"
+  value:
+    1: "Hasj"
+    2: "Marihuana"
+    3: "Cannabisolje/ekstrakt"
+    4: "Spiselige produkter"
+    5: "I vape/e-sigaretter"
+    6: "Andre typer cannabis"
+  recode: ~
+  missing:
+    - NA
+    - 8
+    - 9
+
+can7_6:
+  colnames: ["skjema.SpmNarko_1.Can7[6]", Can7_6]
+  keywords: [can7_6]
+  type: integer
+  label: "Hvilke typer brukt siste 12 mnd (6 svar)"
+  value:
+    1: "Hasj"
+    2: "Marihuana"
+    3: "Cannabisolje/ekstrakt"
+    4: "Spiselige produkter"
+    5: "I vape/e-sigaretter"
+    6: "Andre typer cannabis"
+  recode: ~
+  missing:
+    - NA
+    - 8
     - 9
 
 can7sps:
@@ -3265,7 +3433,7 @@ ans3_z:
     - NA
 
 ans3_8:
-  colnames: [Ans3_8]
+  colnames: [Ans3_8, ans3_8a]
   keywords: [ans3_8]
   type: integer
   label: "Brukt andre stoffer siste 12 månedene?"
@@ -3275,6 +3443,8 @@ ans3_8:
   recode:
   missing:
     - NA
+
+## TODO: ans3_8a, ans3_8b and ans3_8c need to be redefined
 
 ans_5:
   colnames: [Ans_5, skjema.SpmNarko_2.Ans_5]
@@ -4367,8 +4537,8 @@ sivilstand:
   missing:
     - 8
 
-fylke_2025:
-  colnames: [fylke_2025]
+fylke:
+  colnames: [fylke_2025, fylke]
   keywords: [fylke_2025, fylke]
   type: integer
   label: "fylke"
@@ -4377,8 +4547,8 @@ fylke_2025:
   missing:
     - NA
 
-landsdel_2025:
-  colnames: [landsdel_2025]
+landsdel:
+  colnames: [landsdel_2025, landsdel]
   keywords: [landsdel_2025, landsdel]
   type: integer
   label: "landsdel"
@@ -4661,86 +4831,6 @@ skjermtype:
   missing:
     - NA
 
-audit9_1:
-  colnames: [Audit9_1, "skjema.SpmAudit.Audit9[1]"]
-  keywords: [audit9_1]
-  type: integer
-  label: "Har IO/andre noen gang blitt skadet av IOs alkoholdrikking? (1 svar)"
-  value:
-    1: "Nei"
-    2: "Ja, blitt skadet selv"
-    3: "Ja, andre blitt skadet"
-    8: "Ønsker ikke å svare"
-    9: "Vet ikke"
-  recode: ~
-  missing:
-    - NA
-    - 8
-    - 9
-
-audit9_2:
-  colnames: [Audit9_2, "skjema.SpmAudit.Audit9[2]"]
-  keywords: [audit9_2]
-  type: integer
-  label: "Har IO/andre noen gang blitt skadet av IOs alkoholdrikking? (2 svar)"
-  value:
-    1: "Nei"
-    2: "Ja, blitt skadet selv"
-    3: "Ja, andre blitt skadet"
-    8: "Ønsker ikke å svare"
-    9: "Vet ikke"
-  recode: ~
-  missing:
-    - NA
-    - 8
-    - 9
-
-audit9_3:
-  colnames: [Audit9_3, "skjema.SpmAudit.Audit9[3]"]
-  keywords: [audit9_3]
-  type: integer
-  label: "Har IO/andre noen gang blitt skadet av IOs alkoholdrikking? (3 svar)"
-  value:
-    1: "Nei"
-    2: "Ja, blitt skadet selv"
-    3: "Ja, andre blitt skadet"
-    8: "Ønsker ikke å svare"
-    9: "Vet ikke"
-  recode: ~
-  missing:
-    - NA
-    - 8
-    - 9
-
-audit9_elm_1:
-  colnames: ["skjema.SpmAudit.Audit9_ELM_1"]
-  keywords: [audit9_elm_1]
-  type: integer
-  label: "Nei (Code 1)"
-  value: ~
-  recode: ~
-  missing:
-    - NA
-
-audit9_elm_2:
-  colnames: ["skjema.SpmAudit.Audit9_ELM_2"]
-  keywords: [audit9_elm_2]
-  type: integer
-  label: "Ja, blitt skadet selv (Code 2)"
-  value: ~
-  recode: ~
-  missing:
-    - NA
-
-audit9_elm_3:
-  colnames: ["skjema.SpmAudit.Audit9_ELM_3"]
-  keywords: [audit9_elm_3]
-  type: integer
-  label: "Ja, andre blitt skadet (Code 3)"
-  value: ~
-  recode: ~
-  missing:
-    - NA
 
 arb_alk1_ny:
   colnames: ["skjema.SpmArbliv.Arb_alk1_ny"]
@@ -4751,114 +4841,6 @@ arb_alk1_ny:
   recode: ~
   missing:
     - NA
-
-can7_1:
-  colnames: ["skjema.SpmNarko_1.Can7[1]", Can7_1]
-  keywords: [can7_1]
-  type: integer
-  label: "Hvilke typer brukt siste 12 mnd (et svar)"
-  value:
-    1: "Hasj"
-    2: "Marihuana"
-    3: "Cannabisolje/ekstrakt"
-    4: "Spiselige produkter"
-    5: "I vape/e-sigaretter"
-    6: "Andre typer cannabis"
-  recode: ~
-  missing:
-    - NA
-    - 8
-    - 9
-
-can7_2:
-  colnames: ["skjema.SpmNarko_1.Can7[2]", Can7_2]
-  keywords: [can7_2]
-  type: integer
-  label: "Hvilke typer brukt siste 12 mnd (2 svar)"
-  value:
-    1: "Hasj"
-    2: "Marihuana"
-    3: "Cannabisolje/ekstrakt"
-    4: "Spiselige produkter"
-    5: "I vape/e-sigaretter"
-    6: "Andre typer cannabis"
-  recode: ~
-  missing:
-    - NA
-    - 8
-    - 9
-
-can7_3:
-  colnames: ["skjema.SpmNarko_1.Can7[3]", Can7_3]
-  keywords: [can7_3]
-  type: integer
-  label: "Hvilke typer brukt siste 12 mnd (3 svar)"
-  value:
-    1: "Hasj"
-    2: "Marihuana"
-    3: "Cannabisolje/ekstrakt"
-    4: "Spiselige produkter"
-    5: "I vape/e-sigaretter"
-    6: "Andre typer cannabis"
-  recode: ~
-  missing:
-    - NA
-    - 8
-    - 9
-
-can7_4:
-  colnames: ["skjema.SpmNarko_1.Can7[4]", Can7_4]
-  keywords: [can7_4]
-  type: integer
-  label: "Hvilke typer brukt siste 12 mnd (4 svar)"
-  value:
-    1: "Hasj"
-    2: "Marihuana"
-    3: "Cannabisolje/ekstrakt"
-    4: "Spiselige produkter"
-    5: "I vape/e-sigaretter"
-    6: "Andre typer cannabis"
-  recode: ~
-  missing:
-    - NA
-    - 8
-    - 9
-
-can7_5:
-  colnames: ["skjema.SpmNarko_1.Can7[5]", Can7_5]
-  keywords: [can7_5]
-  type: integer
-  label: "Hvilke typer brukt siste 12 mnd (5 svar)"
-  value:
-    1: "Hasj"
-    2: "Marihuana"
-    3: "Cannabisolje/ekstrakt"
-    4: "Spiselige produkter"
-    5: "I vape/e-sigaretter"
-    6: "Andre typer cannabis"
-  recode: ~
-  missing:
-    - NA
-    - 8
-    - 9
-
-can7_6:
-  colnames: ["skjema.SpmNarko_1.Can7[6]", Can7_6]
-  keywords: [can7_6]
-  type: integer
-  label: "Hvilke typer brukt siste 12 mnd (6 svar)"
-  value:
-    1: "Hasj"
-    2: "Marihuana"
-    3: "Cannabisolje/ekstrakt"
-    4: "Spiselige produkter"
-    5: "I vape/e-sigaretter"
-    6: "Andre typer cannabis"
-  recode: ~
-  missing:
-    - NA
-    - 8
-    - 9
 
 ans2_1:
   colnames: ["skjema.SpmNarko_2.Ans2[1]", Ans2_1]
