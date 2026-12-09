@@ -251,8 +251,6 @@ lapply(DD, function(x) grep("roykstat2", names(x), value = T))
 
 ## Dataset 2015 - 2022
 ## --------------------
-library(data.table)
-
 years1522 <- paste0("Rus", 2015:2022)
 
 recode_smoking <- function(x) {
@@ -326,8 +324,6 @@ lapply(DD, function(x) grep("roykstat2", names(x), value = T))
 ## Demographics
 ## -----------------------------------------------------------------------------
 
-## TODO: Create alder variabler. Scipts from history-cleaning.R are not totally merged yet
-
 ## Alder
 ## -----
 alderVars <- c("alder", "ios_alder")
@@ -363,6 +359,35 @@ DD[kj] <- lapply(DD[kj], \(x) {
 
 lapply(DD, \(x) data.table::setnames(x, "ios_kjonn", "kjonn", skip_absent = TRUE))
 
+## Utdanning
+## ---------
+## TODO: Utdanning fra 2016 oppover har ikke blitt omkodet til 3 grupper
+
+utd <- lapply(DD, \(x) grep("utd", names(x), value = T))
+utd <- unlist(utd)
+
+lapply(DD, \(x) {
+  vars <- intersect(utd, names(x))
+  if (length(vars) == 0L) {
+    return(NULL)
+  }
+  x[, .N, keyby = vars] })
+
+utd5 <- paste0("Rus20", 12:13)
+DD[utd5] <- lapply(DD[utd5], \(x) {
+  x[, edu4grp  := fcase(utdanning == 1, 1, #Grunnskole
+                        utdanning == 2, 2, #Videregående
+                        utdanning %in% 3:5, 3, #Universitet
+                        utdanning %in% 6:8, 0)] #Ingen
+})
+
+utd4 <- paste0("Rus20", c(14, 15))
+DD[utd4] <- lapply(DD[utd4], \(x) {
+x[, edu4grp  := fcase(utdgr == 1, 1, #Grunnskole
+                      utdgr == 2, 2, #Videregående
+                      utdgr %in% 3:4, 3, #Universitet
+                      default = 0)] #Ingen
+})
 
 
 ## Comman column names ------------------ --------------------------------------
