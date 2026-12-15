@@ -9,8 +9,8 @@ library(haven)
 # Sti til datasettet
 source("https://raw.githubusercontent.com/folkehelsestats/rusus/refs/heads/main/folder-path.R")
 
-# Read clean files for alkohol and illegal rusmidler 2012 -2024 as a list
-DDclean <- readRDS(file.path(Rususdata, "Rusus_samlet/rtu_2012_2024_each.rds"))
+# #Read clean files for alkohol and illegal rusmidler 2012 -2024 as a list
+# DDclean <- readRDS(file.path(Rususdata, "Rusus_samlet/rtu_2012_2024_each.rds"))
 
 # All Stata file from FHI from 2012 to 2023
 # ------------------------------------------------------------------------------
@@ -33,7 +33,7 @@ names(DD) <- filnn
 ## -----------------------------------------------------------------------------
 DD[["Rus2024"]] <- readRDS(file.path(Rususdata, "Rusus_2024","rus2024.rds"))
 DD[["Rus2025"]] <- readRDS(file.path(Rususdata, "Rusus_2025","rusus2025_20251126.rds"))
-DD[["Rus2026"]] <- data.table::fread(file.path(Rususdata, "Rusus_2026","rtu20261123.csv"))
+DD[["Rus2026"]] <- data.table::fread(file.path(Rususdata, "Rusus_2026","rtu20261209.csv"))
 
 filnr <- length(DD)
 
@@ -81,6 +81,7 @@ DD[["Rus2026"]][, vekt2 := as.numeric(vekt)]
 ## Sentralitet ------------ ----------------------------------------------------
 lapply(DD, function(x) grep("sentral", names(x), value = T))
 lapply(DD, function(x) class(x[["sentralitet"]]))
+
 
 
 ## -----------------------------------------------------------------------------
@@ -253,6 +254,14 @@ lapply(DD, function(x) grep("roykstat2", names(x), value = T))
 ## --------------------
 years1522 <- paste0("Rus", 2015:2022)
 
+# tob1, tob2, tob3
+var1 <- "tob3"
+
+lapply(DD[years1522], \(x) {
+  class(x[[var1]])
+  x[, .N, keyby = var1, env = list(var1 = var1)]
+})
+
 recode_smoking <- function(x) {
   x <- data.table::copy(as.data.table(x)) # no-op if already a data.table
   cols <- c("tob1", "tob2", "tob3")
@@ -282,17 +291,28 @@ lapply(DD, function(x) grep("tob2", names(x), value = T))
 lapply(DD, function(x) grep("roykstat2", names(x), value = T))
 
 
-## Dataset 2023 - 2024
+## Dataset 2023 - 2026
 ## -------------------
 
-years2324 <- paste0("Rus", 2023:2024)
+years2326 <- paste0("Rus", 2023:2026)
 
+lapply(DD, function(x) grep("tob1", names(x), value = T))
+lapply(DD, function(x) grep("tob2", names(x), value = T))
 lapply(DD, function(x) grep("tob13", names(x), value = T))
 lapply(DD, function(x) grep("tob14", names(x), value = T))
 
+# tob1, tob2, tob13, tob14
+var1 <- "tob14"
+
+lapply(DD[years2326], \(x) {
+  class(x[[var1]])
+  x[, .N, keyby = var1, env = list(var1 = var1)]
+})
+
+
 recode_smokestat <- function(x){
   x[, roykstatus := fcase(
-    tob1 == 1 & tob2 == 1, 1, #Daglig
+    tob1 == 1 & tob2  == 1, 1, #Daglig
     tob2 == 2 & tob13 == 1, 2, #Av og til, daglig før
     tob2 == 2 & tob13 == 2, 3, #Av og til, aldri daglig
     tob1 == 2 & tob14 == 1, 4, #Ikke nå, daglig før
@@ -304,10 +324,10 @@ recode_smokestat <- function(x){
   ## Rrøykerstatus 1-6: 1 = Daglig, 2 = Av og til, 3 = Tidligere, 4 = Aldri
   ## for Folkehelseprofilen 2025.
   x[, roykstat2 := fcase(roykstatus == 1, 1, #Daglig
-                          roykstatus %in% c(2, 3), 2, #Av og til
-                          roykstatus %in% c(4,5), 3, #Tidligere
-                          roykstatus == 6, 4, #Aldri
-                          default = NA)]
+                         roykstatus %in% c(2, 3), 2, #Av og til
+                         roykstatus %in% c(4,5), 3, #Tidligere
+                         roykstatus == 6, 4, #Aldri
+                         default = NA)]
 
   x[, roykstat2chr := factor(roykstat2,
                              levels = 1:4,
@@ -316,9 +336,12 @@ recode_smokestat <- function(x){
   return(x)
 }
 
-DD[years2324] <- lapply(DD[years2324], recode_smokestat)
+DD[years2326] <- lapply(DD[years2326], recode_smokestat)
 
 lapply(DD, function(x) grep("roykstat2", names(x), value = T))
+
+
+
 
 ## -----------------------------------------------------------------------------
 ## Demographics
