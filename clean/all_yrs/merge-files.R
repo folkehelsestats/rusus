@@ -1,4 +1,4 @@
-# Merge all files 
+# Merge all files
 # ------------------------------------------------------------------------------
 
 library(data.table)
@@ -58,9 +58,11 @@ lapply(ComDD, \(x) grep("vekt", x, value = T))
 lapply(DD, \(x) class(x$vekt2))
 lapply(DD, \(x) class(x$vekt))
 
+## nyvekt2 is a standardized of vekt
 dtHis <- paste0("Rus", 2012:2015)
-for (i in dtHis)
-  setnames(DD[[i]], "nyvekt_2", "nyvekt2", skip_absent = T)
+DD[dtHis] <- lapply(DD[dtHis], \(x) setnames(x, "nyvekt_2", "nyvekt2", skip_absent = T))
+
+lapply(DD, \(x) grep("vekt", names(x), value=T))
 
 ## Standardize weight variable for 2024 data ie. nyvekt2
 mean2024 <- DD$Rus2024[, mean(vekt, na.rm = T)]
@@ -95,7 +97,7 @@ DD[["Rus2013"]][, drukk1b := NA]
 
 lapply(DD, \(x) class(x[["drukket1"]]))
 
-### check if the codes are the same 
+### check if the codes are the same
 (freq_drukket <- lapply(DD[names(DD)], \(x) {
   col <- intersect(c("drukket1"), names(x))[1]
   x[, .N, by = .(drukket1 = get(col))]
@@ -204,21 +206,19 @@ data.table::setnames(DD[["Rus2012"]], ansOld2012, ansNew, skip_absent = T)
 invisible(lapply(DD[names(DD)], data.table::setDT))
 
 lapply(DD, function(x) grep("tob", names(x), value = T))
-sapply(DD, function(x) "tob1" %in% names(x)) #Where to find tob1 
+sapply(DD, function(x) "tob1" %in% names(x)) #Where to find tob1
 
 lapply(DD, function(x) grep("royk", names(x), value = T))
 sapply(DD, function(x) "royk1" %in% names(x))
 
 ## Dataset 2012 to 2014
 ## ---------------------
-# Hender at røyker -----
-# tob1 and royk1
+# Hender at røyker: tob1 and royk1
 royYr <- paste0("Rus", 2012:2014)
 
 invisible(lapply(DD[royYr], \(x) x[, tob1 := royk1]))
 sapply(DD, function(x) "tob1" %in% names(x))
 
-# Røyker dagling ------
 # Recode royk2 to be as tob2 var
 recode_tob2 <- function(x){
  x[, tob2 := fcase(royk2 == 1, 1,
@@ -230,8 +230,8 @@ sapply(DD, function(x) "tob2" %in% names(x))
 
 # Tidligere og aldri røyker --------------
 recode_roykstat <- function(x){
-  x[, roykstat2 := fcase(tob1 == 1 & tob2 == 1, 1, #Daglig
-                         tob1 == 1 & tob2 == 2, 2, #Av og til
+  x[, roykstat2 := fcase(tob1 == 1 & tob2   == 1, 1, #Daglig
+                         tob1 == 1 & tob2   == 2, 2, #Av og til
                          tob1 == 2 & royk1a == 1, 3, #Tidligere
                          tob1 == 2 & royk1a == 2, 4)] #Aldri
 
@@ -293,7 +293,6 @@ lapply(DD, function(x) grep("roykstat2", names(x), value = T))
 
 ## Dataset 2023 - 2026
 ## -------------------
-
 years2326 <- paste0("Rus", 2023:2026)
 
 lapply(DD, function(x) grep("tob1", names(x), value = T))
@@ -382,9 +381,16 @@ DD[kj] <- lapply(DD[kj], \(x) {
 
 lapply(DD, \(x) data.table::setnames(x, "ios_kjonn", "kjonn", skip_absent = TRUE))
 
+
+## Save files up to this point
+## -----------------------------------------------------------------------------
+# saveRDS(DD, file.path(Rususdata, "Rusus_samlet/rtu_2012_2026_20261216.rds"))
+
+
 ## Utdanning
 ## ---------
 ## TODO: Utdanning fra 2016 oppover har ikke blitt omkodet til 3 grupper
+## Men skal vi kode utdanning til 3 eller 4 grupper??
 
 utd <- lapply(DD, \(x) grep("utd", names(x), value = T))
 utd <- unlist(utd)
@@ -396,21 +402,43 @@ lapply(DD, \(x) {
   }
   x[, .N, keyby = vars] })
 
-utd5 <- paste0("Rus20", 12:13)
+## 2012, 2013 og 2017
+utd5 <- c(paste0("Rus20", 12:13), "Rus2017")
 DD[utd5] <- lapply(DD[utd5], \(x) {
   x[, edu4grp  := fcase(utdanning == 1, 1, #Grunnskole
                         utdanning == 2, 2, #Videregående
-                        utdanning %in% 3:5, 3, #Universitet
-                        utdanning %in% 6:8, 0)] #Ingen
+                        utdanning == 3, 3, #Universitet <4 år
+                        utdanning %in% 4:5, 4, #Uni >4 år og Forskernivå
+                        utdanning %in% 6:8, NA)] #Ingen
 })
 
+## 2014 og 2015
 utd4 <- paste0("Rus20", c(14, 15))
 DD[utd4] <- lapply(DD[utd4], \(x) {
 x[, edu4grp  := fcase(utdgr == 1, 1, #Grunnskole
                       utdgr == 2, 2, #Videregående
-                      utdgr %in% 3:4, 3, #Universitet
-                      default = 0)] #Ingen
+                      utdgr == 3, 3, #Universitet
+                      utdgr == 4, 4, #Uni høyre nivå
+                      default = NA)] #Ingen
 })
+
+DD[["Rus2016"]][, edu4grp := fcase(utdanning == 1, 1,
+                                   utdanning == 2, 2,
+                                   utdnivaagr == 3, 3,
+                                   utdnivaagr == 4, 4,
+                                   default = NA)]
+
+utd4gr <- paste0("Rus20", 18:25)
+DD[utd4gr] <- lapply(DD[utd4gr], \(x) {
+x[, edu4grp  := fcase(utdann_4gr == 1, 1, #Grunnskole
+                      utdann_4gr == 2, 2, #Videregående
+                      utdann_4gr == 3, 3, #Universitet
+                      utdann_4gr == 4, 4, #Uni høyre nivå
+                      default = NA)] #Ingen
+})
+
+## TODO: Utdanning for 2026 med 7 grp må klassifiseres
+
 
 
 ## Comman column names ------------------ --------------------------------------
